@@ -1,18 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Calendar } from 'lucide-react';
 import { analyzeSingleAccount } from '../services/api';
 
 export default function AnalyzeAccount({ onAnalyzeSuccess }) {
+  const months = [
+    { value: 0, label: 'January' },
+    { value: 1, label: 'February' },
+    { value: 2, label: 'March' },
+    { value: 3, label: 'April' },
+    { value: 4, label: 'May' },
+    { value: 5, label: 'June' },
+    { value: 6, label: 'July' },
+    { value: 7, label: 'August' },
+    { value: 8, label: 'September' },
+    { value: 9, label: 'October' },
+    { value: 10, label: 'November' },
+    { value: 11, label: 'December' },
+  ];
+
+  const currentYear = new Date().getFullYear();
+  const years = Array.from({ length: 12 }, (_, i) => currentYear - i);
+
+  // Default to June 2023 (like the user asked!)
+  const [selectedMonth, setSelectedMonth] = useState(5); // June
+  const [selectedYear, setSelectedYear] = useState(2023);
+  const [calculatedDays, setCalculatedDays] = useState(500);
+
   const [formData, setFormData] = useState({
-    username: '@suspicious_bot',
-    followers_count: 14,
-    following_count: 2850,
-    posts_count: 450,
-    account_age_days: 20,
-    has_profile_image: false
+    username: '@instagram_user',
+    followers_count: 150,
+    following_count: 220,
+    posts_count: 24,
+    has_profile_image: true
   });
 
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+
+  // Auto-calculate days whenever Month or Year changes
+  useEffect(() => {
+    const joinedDate = new Date(selectedYear, selectedMonth, 15);
+    const today = new Date();
+    const diffTime = today - joinedDate;
+    const days = Math.max(1, Math.round(diffTime / (1000 * 60 * 60 * 24)));
+    setCalculatedDays(days);
+  }, [selectedMonth, selectedYear]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -31,9 +63,9 @@ export default function AnalyzeAccount({ onAnalyzeSuccess }) {
         followers_count: parseInt(formData.followers_count) || 0,
         following_count: parseInt(formData.following_count) || 0,
         posts_count: parseInt(formData.posts_count) || 0,
-        account_age_days: parseInt(formData.account_age_days) || 30,
+        account_age_days: calculatedDays,
         has_profile_image: Boolean(formData.has_profile_image),
-        has_bio: false
+        has_bio: true
       };
       const res = await analyzeSingleAccount(payload);
       setResult(res);
@@ -49,15 +81,15 @@ export default function AnalyzeAccount({ onAnalyzeSuccess }) {
     <div>
       <div className="page-header" style={{ marginBottom: 20 }}>
         <h1 className="page-title" style={{ fontSize: '1.5rem' }}>Check an Account</h1>
-        <p className="page-subtitle">Enter basic numbers to get an instant risk score.</p>
+        <p className="page-subtitle">Enter basic profile numbers (including Instagram Joined Date) to get an instant risk score.</p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '360px 1fr', gap: 24, alignItems: 'start' }}>
-        {/* Simple Form */}
+      <div style={{ display: 'grid', gridTemplateColumns: '380px 1fr', gap: 24, alignItems: 'start' }}>
+        {/* Form */}
         <div className="panel" style={{ padding: 20 }}>
           <form onSubmit={handleSubmit}>
             <div className="form-group">
-              <label className="form-label">Username</label>
+              <label className="form-label">Username / Handle</label>
               <input
                 type="text"
                 name="username"
@@ -94,29 +126,52 @@ export default function AnalyzeAccount({ onAnalyzeSuccess }) {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div className="form-group">
-                <label className="form-label">Posts Count</label>
-                <input
-                  type="number"
-                  min="0"
-                  name="posts_count"
-                  className="form-input"
-                  value={formData.posts_count}
-                  onChange={handleChange}
-                />
+            <div className="form-group">
+              <label className="form-label">Posts Count</label>
+              <input
+                type="number"
+                min="0"
+                name="posts_count"
+                className="form-input"
+                value={formData.posts_count}
+                onChange={handleChange}
+              />
+            </div>
+
+            {/* Instagram Style Joined Month & Year */}
+            <div className="form-group" style={{ background: '#111827', padding: '12px 14px', borderRadius: 8, border: '1px solid #1e293b' }}>
+              <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#38bdf8' }}>
+                <Calendar size={14} /> Joined Date (Instagram "Date Joined")
+              </label>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 6 }}>
+                <div>
+                  <select 
+                    className="form-select"
+                    value={selectedMonth}
+                    onChange={(e) => setSelectedMonth(parseInt(e.target.value))}
+                  >
+                    {months.map(m => (
+                      <option key={m.value} value={m.value}>{m.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <select 
+                    className="form-select"
+                    value={selectedYear}
+                    onChange={(e) => setSelectedYear(parseInt(e.target.value))}
+                  >
+                    {years.map(y => (
+                      <option key={y} value={y}>{y}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <div className="form-group">
-                <label className="form-label">Account Age (Days)</label>
-                <input
-                  type="number"
-                  min="1"
-                  name="account_age_days"
-                  className="form-input"
-                  value={formData.account_age_days}
-                  onChange={handleChange}
-                />
+              <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: 8 }}>
+                Auto-calculated: <strong style={{ color: '#10b981' }}>{calculatedDays} days old</strong>
               </div>
             </div>
 
@@ -128,7 +183,7 @@ export default function AnalyzeAccount({ onAnalyzeSuccess }) {
                   checked={formData.has_profile_image}
                   onChange={handleChange}
                 />
-                Has Profile Picture
+                Has Real Profile Picture
               </label>
             </div>
 
@@ -138,7 +193,7 @@ export default function AnalyzeAccount({ onAnalyzeSuccess }) {
           </form>
         </div>
 
-        {/* Clear, Simple Result Card */}
+        {/* Output Card */}
         <div>
           {result ? (
             <div className="panel" style={{ padding: 24 }}>
@@ -146,6 +201,7 @@ export default function AnalyzeAccount({ onAnalyzeSuccess }) {
                 <div>
                   <div style={{ fontSize: '0.8rem', color: '#64748b' }}>Account (Masked)</div>
                   <div style={{ fontSize: '1.3rem', fontWeight: 700 }}>{result.username_masked}</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Joined: {months[selectedMonth].label} {selectedYear} ({calculatedDays} days)</div>
                 </div>
 
                 <div style={{ textAlign: 'right' }}>
@@ -172,13 +228,13 @@ export default function AnalyzeAccount({ onAnalyzeSuccess }) {
               </div>
 
               <div style={{ fontSize: '0.75rem', color: '#64748b', background: '#0d1527', padding: 10, borderRadius: 6 }}>
-                ℹ️ <strong>Note for Mentor:</strong> A risk score is an indicator, not an automatic ban. All final decisions require human moderator approval.
+                ℹ️ <strong>Note for Mentor:</strong> Risk score is an indicator based on behavioral ratios and account age. All final moderation choices are made by humans.
               </div>
             </div>
           ) : (
             <div className="panel" style={{ textAlign: 'center', padding: '50px 20px', color: '#64748b' }}>
               <div style={{ fontSize: '1rem', fontWeight: 600, color: '#94a3b8', marginBottom: 6 }}>No account checked yet</div>
-              <div style={{ fontSize: '0.82rem' }}>Fill in the numbers on the left and click Calculate Risk Score.</div>
+              <div style={{ fontSize: '0.82rem' }}>Pick the Joined Month & Year, enter followers, and click Calculate Risk Score.</div>
             </div>
           )}
         </div>
