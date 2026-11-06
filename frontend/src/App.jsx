@@ -2,16 +2,12 @@ import React, { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import AnalyzeAccount from './pages/AnalyzeAccount';
-import BatchUpload from './pages/BatchUpload';
 import NetworkView from './pages/NetworkView';
-import ReviewQueue from './pages/ReviewQueue';
-import PrivacyEthics from './pages/PrivacyEthics';
-import { fetchDashboardStats, resetDemoData } from './services/api';
+import { fetchDashboardStats } from './services/api';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState(null);
-  const [selectedAccountId, setSelectedAccountId] = useState(null);
 
   const loadStats = async () => {
     try {
@@ -24,40 +20,22 @@ export default function App() {
 
   useEffect(() => {
     loadStats();
-    const interval = setInterval(loadStats, 10000);
+    const interval = setInterval(loadStats, 8000);
     return () => clearInterval(interval);
   }, []);
-
-  const handleSelectAccountFromAnywhere = (accountId) => {
-    setSelectedAccountId(accountId);
-    setActiveTab('review');
-  };
-
-  const handleResetDemo = async () => {
-    if (window.confirm("Reset demonstration data to standard baseline?")) {
-      try {
-        await resetDemoData();
-        await loadStats();
-        alert("Demonstration profiles reset successfully.");
-      } catch (err) {
-        alert("Error resetting demo data: " + err.message);
-      }
-    }
-  };
 
   return (
     <div className="app-container">
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
-        onResetDemo={handleResetDemo}
       />
 
-      <main className="main-content">
+      <main className="main-content" style={{ marginLeft: 240, padding: 24 }}>
         {activeTab === 'dashboard' && (
           <Dashboard 
             stats={stats} 
-            onSelectAccount={handleSelectAccountFromAnywhere}
+            onSelectAccount={() => setActiveTab('network')}
             setActiveTab={setActiveTab}
           />
         )}
@@ -68,28 +46,10 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'batch' && (
-          <BatchUpload 
-            onUploadSuccess={loadStats} 
-          />
-        )}
-
         {activeTab === 'network' && (
           <NetworkView 
-            onSelectAccount={handleSelectAccountFromAnywhere} 
+            onSelectAccount={() => {}} 
           />
-        )}
-
-        {activeTab === 'review' && (
-          <ReviewQueue 
-            selectedAccountId={selectedAccountId}
-            onClearSelectedAccount={() => setSelectedAccountId(null)}
-            onReviewUpdated={loadStats}
-          />
-        )}
-
-        {activeTab === 'privacy' && (
-          <PrivacyEthics />
         )}
       </main>
     </div>

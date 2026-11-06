@@ -72,3 +72,4 @@ export async function resetDemoData() {
   if (!res.ok) throw new Error("Failed to reset demonstration data.");
   return res.json();
 }
+

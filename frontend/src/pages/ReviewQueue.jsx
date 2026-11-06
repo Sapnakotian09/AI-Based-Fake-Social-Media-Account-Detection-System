@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  ClipboardCheck, 
-  Search, 
-  Filter, 
-  AlertTriangle, 
-  CheckCircle, 
-  ShieldAlert, 
+import {
+  ClipboardCheck,
+  Search,
+  Filter,
+  AlertTriangle,
+  CheckCircle,
+  ShieldAlert,
   FileText,
   UserCheck,
   XCircle,
@@ -18,12 +18,12 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  
+
   // Filters
   const [statusFilter, setStatusFilter] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [search, setSearch] = useState('');
-  
+
   // Active selected detail
   const [activeDetail, setActiveDetail] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -127,10 +127,10 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
           </div>
 
           <div style={{ display: 'flex', gap: 12 }}>
-            <select 
-              className="form-select" 
+            <select
+              className="form-select"
               style={{ width: 170 }}
-              value={statusFilter} 
+              value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
               <option value="">All Statuses</option>
@@ -140,10 +140,10 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
               <option value="FALSE_POSITIVE">False Positive</option>
             </select>
 
-            <select 
-              className="form-select" 
+            <select
+              className="form-select"
               style={{ width: 150 }}
-              value={categoryFilter} 
+              value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
             >
               <option value="">All Risk Levels</option>
@@ -201,17 +201,17 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
                       </span>
                     </td>
                     <td>
-                      <span style={{ 
-                        fontSize: '0.78rem', 
-                        fontWeight: 600, 
-                        color: acc.review_status === 'PENDING' ? '#f59e0b' : acc.review_status === 'FALSE_POSITIVE' ? '#10b981' : acc.review_status === 'ESCALATED' ? '#ef4444' : '#64748b' 
+                      <span style={{
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
+                        color: acc.review_status === 'PENDING' ? '#f59e0b' : acc.review_status === 'FALSE_POSITIVE' ? '#10b981' : acc.review_status === 'ESCALATED' ? '#ef4444' : '#64748b'
                       }}>
                         {acc.review_status}
                       </span>
                     </td>
                     <td>
-                      <button 
-                        className="btn btn-secondary" 
+                      <button
+                        className="btn btn-secondary"
                         style={{ padding: '6px 10px', fontSize: '0.75rem' }}
                         onClick={() => loadDetail(acc.account_id)}
                       >
@@ -232,8 +232,8 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
               <h2 className="panel-title" style={{ fontSize: '1.05rem' }}>
                 Account Case File
               </h2>
-              <button 
-                className="btn btn-secondary" 
+              <button
+                className="btn btn-secondary"
                 style={{ padding: '4px 8px', fontSize: '0.72rem' }}
                 onClick={() => { setActiveDetail(null); if (onClearSelectedAccount) onClearSelectedAccount(); }}
               >
@@ -309,8 +309,8 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
 
             {/* Moderator Decision Action Buttons */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              <button 
-                className="btn btn-secondary" 
+              <button
+                className="btn btn-secondary"
                 style={{ justifyContent: 'center', fontSize: '0.75rem', color: '#10b981' }}
                 disabled={savingStatus}
                 onClick={() => handleUpdateStatus('FALSE_POSITIVE')}
@@ -318,8 +318,8 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
                 <CheckCircle size={14} /> False Positive
               </button>
 
-              <button 
-                className="btn btn-secondary" 
+              <button
+                className="btn btn-secondary"
                 style={{ justifyContent: 'center', fontSize: '0.75rem' }}
                 disabled={savingStatus}
                 onClick={() => handleUpdateStatus('REVIEWED')}
@@ -327,8 +327,8 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
                 <UserCheck size={14} /> Verified Genuine
               </button>
 
-              <button 
-                className="btn btn-danger" 
+              <button
+                className="btn btn-danger"
                 style={{ gridColumn: 'span 2', justifyContent: 'center', fontSize: '0.75rem' }}
                 disabled={savingStatus}
                 onClick={() => handleUpdateStatus('ESCALATED')}
@@ -346,3 +346,4 @@ export default function ReviewQueue({ selectedAccountId, onClearSelectedAccount,
     </div>
   );
 }
+
