@@ -110,4 +110,87 @@ def generate_risk_indicators(account_data: Dict[str, Any], risk_score: float) ->
             description="Account has passed external platform identity verification."
         ))
 
+    # 6. Response Latency / Reply Speed (Bot Trigger vs Human)
+    resp_time = account_data.get("avg_response_time_seconds")
+    if resp_time is not None:
+        resp_time = float(resp_time)
+        if resp_time < 3.0:
+            indicators.append(RiskIndicator(
+                title="Sub-Human Reply Latency (Automated Webhook)",
+                impact="CRITICAL",
+                score_delta=22.0,
+                description=f"Average response time is {resp_time:.1f}s. Instantaneous reply speed indicates automated socket/script trigger."
+            ))
+        elif resp_time < 8.0:
+            indicators.append(RiskIndicator(
+                title="Rapid Programmatic Response Pacing",
+                impact="HIGH_RISK",
+                score_delta=10.0,
+                description=f"Average response time is {resp_time:.1f}s, significantly faster than normal conversational reading and typing."
+            ))
+        elif resp_time > 45.0:
+            indicators.append(RiskIndicator(
+                title="Natural Human Response Delay",
+                impact="LEGITIMATE",
+                score_delta=-12.0,
+                description=f"Average response time is {resp_time:.0f}s, demonstrating realistic human reading, thinking, and typing latency."
+            ))
+
+    # 7. Circadian Rhythm & Sleep Cycle Analysis
+    night_pct = account_data.get("night_activity_percentage")
+    if night_pct is not None:
+        night_pct = float(night_pct)
+        if night_pct > 35.0:
+            indicators.append(RiskIndicator(
+                title="24/7 Activity Anomaly (No Sleep Cycle)",
+                impact="HIGH_RISK",
+                score_delta=16.0,
+                description=f"{night_pct:.0f}% of activity occurs during local sleep hours (12 AM–6 AM). 24/7 continuous activity indicates cloud server automation."
+            ))
+        elif night_pct <= 10.0:
+            indicators.append(RiskIndicator(
+                title="Healthy Biological Sleep Window",
+                impact="LEGITIMATE",
+                score_delta=-8.0,
+                description=f"Only {night_pct:.0f}% activity overnight, consistent with a natural human circadian sleep cycle."
+            ))
+
+    # 8. Outbound Message Pattern & Semantic Similarity
+    msg_sim = account_data.get("message_similarity_rate")
+    if msg_sim is not None:
+        msg_sim = float(msg_sim)
+        if msg_sim > 0.80:
+            indicators.append(RiskIndicator(
+                title="Repetitive Message Templates",
+                impact="CRITICAL",
+                score_delta=20.0,
+                description=f"Outbound messages share {msg_sim * 100:.0f}% semantic similarity. Strong signal of copy-paste spam or programmatic templating."
+            ))
+        elif msg_sim < 0.35:
+            indicators.append(RiskIndicator(
+                title="High Linguistic Diversity (Natural Human)",
+                impact="LEGITIMATE",
+                score_delta=-8.0,
+                description="High vocabulary entropy and varied sentence phrasing typical of organic human communication."
+            ))
+
+    # 9. Conversational Reciprocity (Mutual vs One-Way Spray)
+    recip_rate = account_data.get("interaction_reciprocity_rate")
+    if recip_rate is not None:
+        recip_rate = float(recip_rate)
+        if recip_rate < 0.05:
+            indicators.append(RiskIndicator(
+                title="Unreciprocated One-Way Spam Spray",
+                impact="HIGH_RISK",
+                score_delta=14.0,
+                description=f"Only {recip_rate * 100:.1f}% of outbound messages receive replies. Characteristic of unsolicited broadcast spam."
+            ))
+        elif recip_rate > 0.40:
+            indicators.append(RiskIndicator(
+                title="High Interaction Reciprocity",
+                impact="LEGITIMATE",
+                score_delta=-10.0,
+                description=f"{recip_rate * 100:.0f}% of conversations are two-way, reflecting mutual human engagement and friendships."
+            ))
+
     return indicators

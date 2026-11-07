@@ -52,6 +52,10 @@ def analyze_single_account(
         record.favourites_count = req.favourites_count or 0
         record.listed_count = req.listed_count or 0
         record.account_age_days = req.account_age_days or 365
+        record.avg_response_time_seconds = req.avg_response_time_seconds
+        record.night_activity_percentage = req.night_activity_percentage
+        record.message_similarity_rate = req.message_similarity_rate
+        record.interaction_reciprocity_rate = req.interaction_reciprocity_rate
         record.risk_score = risk_score
         record.risk_category = risk_category
         record.confidence_score = confidence
@@ -71,6 +75,10 @@ def analyze_single_account(
             has_url=req.has_url,
             is_verified=req.is_verified,
             posting_frequency_per_day=req.posting_frequency_per_day or (req.posts_count / max(1, req.account_age_days or 365)),
+            avg_response_time_seconds=req.avg_response_time_seconds,
+            night_activity_percentage=req.night_activity_percentage,
+            message_similarity_rate=req.message_similarity_rate,
+            interaction_reciprocity_rate=req.interaction_reciprocity_rate,
             bio_text_masked=redacted_bio,
             risk_score=risk_score,
             risk_category=risk_category,

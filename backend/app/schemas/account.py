@@ -21,6 +21,11 @@ class AccountAnalysisRequest(BaseModel):
     is_verified: Optional[bool] = Field(False, description="Verified checkmark")
     posting_frequency_per_day: Optional[float] = Field(None, ge=0.0, description="Average posts per day")
     bio_text: Optional[str] = Field(None, description="Profile bio text for similarity analysis (names masked)")
+    # Behavioral and temporal telemetry signals (Anti-Bot / Human Verification)
+    avg_response_time_seconds: Optional[float] = Field(None, ge=0.0, description="Average response time in seconds (bot latency signal)")
+    night_activity_percentage: Optional[float] = Field(None, ge=0.0, le=100.0, description="Percentage of activity during sleep hours 12AM-6AM")
+    message_similarity_rate: Optional[float] = Field(None, ge=0.0, le=1.0, description="Repetition rate across sent messages (0.0=diverse to 1.0=identical)")
+    interaction_reciprocity_rate: Optional[float] = Field(None, ge=0.0, le=1.0, description="Ratio of outbound messages that received replies")
 
 class AccountAnalysisResponse(BaseModel):
     account_id: str
@@ -48,6 +53,10 @@ class AccountDetailResponse(BaseModel):
     has_url: bool
     is_verified: bool
     posting_frequency_per_day: float
+    avg_response_time_seconds: Optional[float] = None
+    night_activity_percentage: Optional[float] = None
+    message_similarity_rate: Optional[float] = None
+    interaction_reciprocity_rate: Optional[float] = None
     risk_score: float
     risk_category: str
     confidence_score: float

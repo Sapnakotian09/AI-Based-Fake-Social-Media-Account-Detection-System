@@ -66,6 +66,50 @@ class RiskPredictor:
             risk_score = min(100.0, max(0.0, round(score, 1)))
             confidence = 0.85
 
+        # Behavioral & Temporal Telemetry Adjustments (Multi-Signal Fusion)
+        behavioral_delta = 0.0
+        
+        # 1. Response Latency (Speed)
+        resp_time = account_data.get("avg_response_time_seconds")
+        if resp_time is not None:
+            resp_time = float(resp_time)
+            if resp_time < 3.0:
+                behavioral_delta += 22.0
+            elif resp_time < 8.0:
+                behavioral_delta += 10.0
+            elif resp_time > 45.0:
+                behavioral_delta -= 12.0
+
+        # 2. Circadian Sleep Cycle (Night-Time Activity %)
+        night_pct = account_data.get("night_activity_percentage")
+        if night_pct is not None:
+            night_pct = float(night_pct)
+            if night_pct > 35.0:
+                behavioral_delta += 16.0
+            elif night_pct <= 10.0:
+                behavioral_delta -= 8.0
+
+        # 3. Message Template Repetition
+        msg_sim = account_data.get("message_similarity_rate")
+        if msg_sim is not None:
+            msg_sim = float(msg_sim)
+            if msg_sim > 0.80:
+                behavioral_delta += 20.0
+            elif msg_sim < 0.35:
+                behavioral_delta -= 8.0
+
+        # 4. Interaction Reciprocity
+        recip_rate = account_data.get("interaction_reciprocity_rate")
+        if recip_rate is not None:
+            recip_rate = float(recip_rate)
+            if recip_rate < 0.05:
+                behavioral_delta += 14.0
+            elif recip_rate > 0.40:
+                behavioral_delta -= 10.0
+
+        # Apply behavioral telemetry modifier
+        risk_score = round(min(100.0, max(0.0, risk_score + behavioral_delta)), 1)
+
         # Determine category
         if risk_score < settings.LOW_RISK_THRESHOLD:
             category = "LOW"

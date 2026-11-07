@@ -25,6 +25,12 @@ class AccountRecord(Base):
     posting_frequency_per_day = Column(Float, default=0.0)
     bio_text_masked = Column(Text, nullable=True)
     
+    # Behavioral and temporal anti-bot signals
+    avg_response_time_seconds = Column(Float, nullable=True)
+    night_activity_percentage = Column(Float, nullable=True)
+    message_similarity_rate = Column(Float, nullable=True)
+    interaction_reciprocity_rate = Column(Float, nullable=True)
+    
     # ML Prediction and Risk Analysis
     risk_score = Column(Float, default=0.0)          # Calibrated 0.0 to 100.0
     risk_category = Column(String(32), default="LOW")  # LOW, MEDIUM, HIGH, CRITICAL
